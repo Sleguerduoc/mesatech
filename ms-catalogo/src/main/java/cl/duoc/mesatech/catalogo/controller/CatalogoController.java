@@ -6,6 +6,7 @@ import cl.duoc.mesatech.catalogo.dto.CategoriaRequest;
 import cl.duoc.mesatech.catalogo.dto.PrioridadRequest;
 import cl.duoc.mesatech.catalogo.model.Categoria;
 import cl.duoc.mesatech.catalogo.model.Prioridad;
+import cl.duoc.mesatech.catalogo.kafka.EventosPrioridadPublisher;
 import cl.duoc.mesatech.catalogo.messaging.CategoriaPublisher;
 import cl.duoc.mesatech.catalogo.messaging.EventoCategoria;
 import cl.duoc.mesatech.catalogo.service.CatalogoService;
@@ -31,10 +32,13 @@ public class CatalogoController {
 
 	private final CatalogoService service;
 	private final CategoriaPublisher publisher;
+	private final EventosPrioridadPublisher eventosPrioridad;
 
-	public CatalogoController(CatalogoService service, CategoriaPublisher publisher) {
+	public CatalogoController(CatalogoService service, CategoriaPublisher publisher,
+			EventosPrioridadPublisher eventosPrioridad) {
 		this.service = service;
 		this.publisher = publisher;
+		this.eventosPrioridad = eventosPrioridad;
 	}
 
 	@GetMapping
@@ -83,7 +87,13 @@ public class CatalogoController {
 
 	@PutMapping("/prioridades/{id}")
 	public Prioridad actualizarPrioridad(@PathVariable Long id, @Valid @RequestBody PrioridadRequest request) {
-		return service.actualizarPrioridad(id, request);
+		String nombreAnterior = service.obtenerPrioridad(id).getNombre();
+		Prioridad actualizada = service.actualizarPrioridad(id, request);
+		// La actualización guardada origina el evento solo si el texto del nombre cambió
+		if (!nombreAnterior.equals(actualizada.getNombre())) {
+			eventosPrioridad.nombreCambiado(actualizada, nombreAnterior);
+		}
+		return actualizada;
 	}
 
 	@DeleteMapping("/prioridades/{id}")

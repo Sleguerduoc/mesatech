@@ -1,0 +1,10 @@
+{
+  "eventId": "7c1e2a4b-3d5f-4a6b-9c8d-1e2f3a4b5c6d",
+  "tipoEvento": "SOLICITUD_CREADA",
+  "solicitudId": 900,
+  "categoriaId": 1,
+  "prioridadId": 3,
+  "prioridadNivel": 3,
+  "titulo": "Impresora del segundo piso no imprime",
+  "ocurridoEn": "2026-12-05T22:00:00Z"
+}

@@ -9,5 +9,6 @@ public record CrearSolicitudInterna(
 		Long categoriaId,
 		Long prioridadId,
 		String solicitanteOid,
-		String solicitanteEmail) {
+		String solicitanteEmail,
+		Integer prioridadNivel) {
 }

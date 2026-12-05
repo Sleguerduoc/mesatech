@@ -51,11 +51,11 @@ public class SolicitudesService {
 
 	public SolicitudDto crear(CrearSolicitudRequest request, UsuarioActual usuario) {
 		// La categoría la valida ms-solicitudes contra su copia local (EP2); aquí se valida la prioridad
-		validarPrioridad(request.prioridadId());
+		PrioridadDto prioridad = validarPrioridad(request.prioridadId());
 
 		// El solicitante SIEMPRE sale del token validado; nunca del body enviado por el cliente
 		CrearSolicitudInterna interna = new CrearSolicitudInterna(request.titulo(), request.descripcion(),
-				request.categoriaId(), request.prioridadId(), usuario.oid(), usuario.email());
+				request.categoriaId(), request.prioridadId(), usuario.oid(), usuario.email(), prioridad.nivel());
 		SolicitudDto creada = solicitudesClient.crear(interna);
 		log.info("Solicitud creada id={} por oid={}", creada.id(), usuario.oid());
 		return creada;
@@ -137,7 +137,7 @@ public class SolicitudesService {
 	}
 
 	/** Verifica en ms-catalogo que la prioridad exista y esté activa; si no, 400. */
-	private void validarPrioridad(Long prioridadId) {
+	private PrioridadDto validarPrioridad(Long prioridadId) {
 		PrioridadDto prioridad;
 		try {
 			prioridad = catalogoClient.obtenerPrioridad(prioridadId);
@@ -147,5 +147,6 @@ public class SolicitudesService {
 		if (prioridad == null || !prioridad.activa()) {
 			throw new PeticionInvalidaException("La prioridad " + prioridadId + " no existe o no está activa");
 		}
+		return prioridad;
 	}
 }

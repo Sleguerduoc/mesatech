@@ -2,6 +2,8 @@ package cl.duoc.mesatech.solicitudes.controller;
 
 import cl.duoc.mesatech.solicitudes.dto.CambiarEstadoRequest;
 import cl.duoc.mesatech.solicitudes.dto.CrearSolicitudRequest;
+import cl.duoc.mesatech.solicitudes.kafka.EventosSolicitudPublisher;
+import cl.duoc.mesatech.solicitudes.model.EstadoSolicitud;
 import cl.duoc.mesatech.solicitudes.model.Solicitud;
 import cl.duoc.mesatech.solicitudes.service.SolicitudService;
 import jakarta.validation.Valid;
@@ -26,14 +28,20 @@ import java.util.List;
 public class SolicitudController {
 
 	private final SolicitudService service;
+	private final EventosSolicitudPublisher eventos;
 
-	public SolicitudController(SolicitudService service) {
+	public SolicitudController(SolicitudService service, EventosSolicitudPublisher eventos) {
 		this.service = service;
+		this.eventos = eventos;
 	}
 
 	@PostMapping
 	public ResponseEntity<Solicitud> crear(@Valid @RequestBody CrearSolicitudRequest request) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(service.crear(request));
+		// 1) La solicitud se guarda y la transacción se confirma en RDS Solicitudes.
+		Solicitud creada = service.crear(request);
+		// 2) La operación exitosa origina el evento Kafka (key solicitud-{id}).
+		eventos.solicitudCreada(creada, request.prioridadNivel());
+		return ResponseEntity.status(HttpStatus.CREATED).body(creada);
 	}
 
 	@GetMapping
@@ -48,6 +56,9 @@ public class SolicitudController {
 
 	@PatchMapping("/{id}/estado")
 	public Solicitud cambiarEstado(@PathVariable Long id, @Valid @RequestBody CambiarEstadoRequest request) {
-		return service.cambiarEstado(id, request);
+		EstadoSolicitud anterior = service.obtener(id).getEstado();
+		Solicitud actualizada = service.cambiarEstado(id, request);
+		eventos.estadoCambiado(actualizada, anterior);
+		return actualizada;
 	}
 }
