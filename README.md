@@ -1,4 +1,6 @@
-# MesaTech Cloud, EP2 (DSY1107 Desarrollo Cloud Native I)
+# MesaTech Cloud, EP2 y EP3 (DSY1107 Desarrollo Cloud Native I)
+
+EP3 (Apache Kafka: tópicos, contratos, reglas, despliegue, pruebas y operación): ver [docs/ep3-kafka.md](docs/ep3-kafka.md).
 
 Continuación de la EP1. Catálogo y Solicitudes quedan en EC2 distintas, cada uno con su propia instancia Amazon RDS, y se integran con RabbitMQ instalado desde cero con Docker Compose en una tercera EC2. Se mantienen React con MSAL, Microsoft Entra ID, AWS API Gateway, el BFF con validación JWT, las reglas de estados y las versiones v1 y v2.
 
