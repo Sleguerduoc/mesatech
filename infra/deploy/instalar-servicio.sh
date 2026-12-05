@@ -4,7 +4,7 @@
 set -euo pipefail
 SVC=$1
 RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
-if [ ! -f "/etc/mesatech/${SVC}.env" ]; then
+if ! sudo test -f "/etc/mesatech/${SVC}.env"; then
   echo "Falta /etc/mesatech/${SVC}.env (copiar desde infra/deploy/${SVC}.env.example)"; exit 1
 fi
 cd "${RAIZ}/${SVC}"
